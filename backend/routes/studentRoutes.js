@@ -17,7 +17,7 @@ router.delete("/students/:id", authController.deleteStudent);
 
 router.post('/students/add',studentValidationRules,authController.add);
 router.get('/students/edit/:id',authController.editstudent);
-router.put('/students/:id',authController.updatestudent);
+router.put('/students/:id',studentValidationRules,authController.updatestudent);
 router.post('/logout',authController.logout);
 
 //router.post('/document/add',authController.addDocument);

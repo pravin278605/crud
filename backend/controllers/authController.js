@@ -1,4 +1,5 @@
 const { validationResult } = require('express-validator');
+const logFile = require('../utils/logger');
 const Student = require('../models/studentModel');
 const md5 = require('md5');
 exports.login = async (req,res) =>{
@@ -6,6 +7,7 @@ exports.login = async (req,res) =>{
     const user =await Student.findByEmail(email);  
     const errors = validationResult(req);    
     const hashedPassword = md5(password);
+    //logFile(`Pawword:${email}`);
     if(!errors.isEmpty()) {      
       return res.status(400).json({ errors: errors.array() });
     }
@@ -13,7 +15,8 @@ exports.login = async (req,res) =>{
       return res.status(401).json({ 
           errors:[
           {
-            msg:"Password dose not match"
+            msg:"Password dose not match",
+            path: "password"
           }
             ]        
       });        
@@ -27,7 +30,6 @@ exports.addDocument = async (req,res) => {
 
 exports.add = async (req,res) => {
   try{
-
       const errors = validationResult(req);    
       const {roll_no, first_name, last_name,dob,gender,class_id,address,mobile,email} = req.body;    
     if(!errors.isEmpty()) {      
@@ -48,10 +50,13 @@ exports.deleteStudent = async (req,res) => {
         res.status(500).json({ message: "Error updating student", error: err.message });
   }
 }
-
 exports.updatestudent = async(req,res) => {  
   try {
-        const id = req.params.id;
+        const id = req.params.id;          
+        const errors = validationResult(req);            
+        if(!errors.isEmpty()) {     
+              return res.status(400).json({ errors: errors.array() });
+          } 
         const updateData = req.body;
         if (!updateData || Object.keys(updateData).length === 0) {
           return res.status(400).json({ message: "No data received" });
@@ -99,10 +104,11 @@ exports.getClass = async(req,res) => {
 exports.uploadFile = async (req, res) => {
   try {
     if (!req.file) {
-      return res.status(400).json({ message: 'No file uploaded' });
+      return res.status(400).json({success:false, message: 'No file uploaded' });
     }
     res.status(200).json({
       message: 'File uploaded successfully!',
+      success:true
     });   
   } catch (error){
         res.status(500).json({ message: 'File upload failed', error: error.message });

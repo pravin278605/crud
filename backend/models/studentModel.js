@@ -21,7 +21,7 @@ exports.getAllClasses = async () => {
 };
 exports.getAllStudent = async () => {
   try {
-    const [rows] = await pool.query("SELECT st.id,st.roll_no,concat(IFNULL(st.first_name,''),' ',IFNULL(st.last_name,''))  as name,date(dob) as dob,gender,CONCAT(cl.class_name,' ',cl.section) class_name,st.gender,st.email,st.mobile FROM students st INNER JOIN classes cl on st.class_id = cl.id WHERE is_deleted=0");
+    const [rows] = await pool.query("SELECT st.id,st.roll_no,concat(IFNULL(st.first_name,''),' ',IFNULL(st.last_name,''))  as name,date(dob) as dob,gender,CONCAT(cl.class_name,' ',cl.section) class_name,st.gender,st.email,st.mobile FROM students st INNER JOIN classes cl on st.class_id = cl.id WHERE is_deleted='N'");
     return rows;   // returns array of classes
   } catch (err) {
     throw err;

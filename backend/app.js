@@ -5,6 +5,7 @@ const userRoutes  = require('./routes/studentRoutes');
 const app         = express();
 const fs          = require('fs');
 const path        = require('path')
+const sessionTimeout = require('./middleware/sessionTimeout');
 
 app.use(express.json()); // parses JSON request bodies
 app.use(express.urlencoded({ extended: true })); // parses form data
@@ -19,13 +20,12 @@ const uploadPath = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadPath)) {
   fs.mkdirSync(uploadPath);
 }
-
-// ✅ Session configuration
+app.use(sessionTimeout);
 app.use(session({
   secret: '12345',
   resave: false,
   saveUninitialized: false,
-  cookie: { secure: false, maxAge: 1000 * 60 * 60 } // 1 hour
+  cookie: { secure: false, maxAge: 5 * 60 * 1000 } // 5 Minutes
 }));
 
 // ✅ Define routes
