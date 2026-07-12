@@ -1,11 +1,12 @@
 const pool = require('../config/db');
+
 exports.findByEmail = async (email) => {
-  const [rows] = await pool.query('SELECT * FROM users WHERE email = ?', [email]);
+  const [rows] = await pool.execute('SELECT * FROM users WHERE email = ?', [email]);
   return rows[0];
 };
 exports.getStudentById = async (id) => {
   try{
-  const [rows] = await pool.query('SELECT * FROM students WHERE id = ?', [id]);
+  const [rows] = await pool.execute('SELECT * FROM students WHERE id = ?', [id]);
     return rows[0];
   }catch(err){
     throw err;
@@ -13,7 +14,7 @@ exports.getStudentById = async (id) => {
 }
 exports.getAllClasses = async () => {
   try {
-    const [rows] = await pool.query("SELECT id,CONCAT(class_name, '-', section) as name FROM classes");
+    const [rows] = await pool.execute("SELECT id,CONCAT(class_name, '-', section) as name FROM classes");
     return rows;   // returns array of classes
   } catch (err) {
     throw err;
@@ -28,12 +29,17 @@ exports.getAllStudent = async () => {
   }
 };
 exports.addStudent = async (studentData) => {
-      const { roll_no, first_name, last_name,dob,gender,class_id,address,mobile,email} = studentData;      
-      const [result] = await pool.query(
-      "INSERT INTO students (roll_no, first_name,last_name,dob,gender,class_id,address ,mobile,email) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      [roll_no, first_name, last_name,dob,gender,class_id,address,mobile,email]
-    );
-    return result; 
+  try {  
+        const { roll_no, first_name, last_name,dob,gender,class_id,address,mobile,email} = studentData;      
+          const [result] = await pool.query(
+          "INSERT INTO students (roll_no, first_name,last_name,dob,gender,class_id,address ,mobile,email) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          [roll_no, first_name, last_name,dob,gender,class_id,address,mobile,email]
+        );
+        return result; 
+  }catch(error){
+        console.error("Error in insert statement:", error);
+        throw error;
+  }
 };
 exports.deleteByStudent = async (id) => {
   const sql = `UPDATE students SET is_deleted = 1 WHERE id = ?`;

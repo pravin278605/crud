@@ -44,11 +44,6 @@ exports.updateStudent = (req,res) =>{
   });
 
 };
-
-
-
-
-
 //const Student = require('../models/studentModel');
 
 /*exports.getAllstudent = async(req, res) => {

@@ -25,7 +25,7 @@ app.use(session({
   secret: '12345',
   resave: false,
   saveUninitialized: false,
-  cookie: { secure: false, maxAge: 5 * 60 * 1000 } // 5 Minutes
+  cookie: { secure: false, maxAge: 10 * 60 * 1000 } // 10 Minutes
 }));
 
 // ✅ Define routes
