@@ -49,5 +49,4 @@ const upload = multer({ storage, fileFilter });
 // Route for single file upload
 router.post('/document/add', upload.single('file'), authController.uploadFile);
 //router.post('/document/add',authController.addDocument);
-
 module.exports=router;

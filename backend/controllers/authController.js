@@ -21,7 +21,7 @@ exports.login = async (req,res) =>{
       });        
     }     
     req.session.user = user.email;   
-    res.json({ message: 'Login successful',user:req.session.user });
+    res.json({ success:true,message: 'Login successful',user:req.session.user });
 };
 exports.addDocument = async (req,res) => {
   //console.log('test');
@@ -45,7 +45,7 @@ exports.deleteStudent = async (req,res) => {
 
   try{
         const result = await Student.deleteByStudent(id);   
-        res.status(200).json({message:"Student Deleted Succesfully.."})
+        res.status(200).json({message:"Student Deleted Succesfullyvvvv.."})
   } catch (err) {
         res.status(500).json({ message: "Error updating student", error: err.message });
   }
@@ -78,7 +78,10 @@ exports.editstudent = async(req,res) => {
 }
 exports.getStudent = async (req,res) => {
   try {
-    const studentlist = await Student.getAllStudent();
+     const page = parseInt(req.query.page) || 1;
+     const limit = parseInt(req.query.limit) || 3;
+
+    const studentlist = await Student.getAllStudent(page,limit);    
     res.json(studentlist);
   } catch (err) {
     res.status(500).json({ error: "Database error", details: err.message });

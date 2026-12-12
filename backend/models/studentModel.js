@@ -1,13 +1,16 @@
 const pool = require('../config/db');
-
 exports.findByEmail = async (email) => {
-  const [rows] = await pool.execute('SELECT * FROM users WHERE email = ?', [email]);
-  return rows[0];
+  try{
+      const [rows] = await pool.execute('SELECT * FROM users WHERE email = ?', [email]);
+      return rows[0];
+  }catch(err){
+      throw err;
+  } 
 };
 exports.getStudentById = async (id) => {
   try{
-  const [rows] = await pool.execute('SELECT * FROM students WHERE id = ?', [id]);
-    return rows[0];
+      const [rows] = await pool.execute('SELECT * FROM students WHERE id = ?', [id]);
+      return rows[0];
   }catch(err){
     throw err;
   }
@@ -20,10 +23,32 @@ exports.getAllClasses = async () => {
     throw err;
   }
 };
-exports.getAllStudent = async () => {
+exports.getAllStudent = async (page,limit) => {
+  const offset= (page - 1) * limit;
   try {
-    const [rows] = await pool.query("SELECT st.id,st.roll_no,concat(IFNULL(st.first_name,''),' ',IFNULL(st.last_name,''))  as name,date(dob) as dob,gender,CONCAT(cl.class_name,' ',cl.section) class_name,st.gender,st.email,st.mobile FROM students st INNER JOIN classes cl on st.class_id = cl.id WHERE is_deleted='N'");
-    return rows;   // returns array of classes
+    const [students] = await pool.query(
+      `
+      SELECT st.id,st.roll_no,
+            concat(IFNULL(st.first_name,''),' ',IFNULL(st.last_name,''))  as name,
+             date(dob) as dob,
+             gender,
+             CONCAT(cl.class_name,' ',cl.section) class_name,
+             st.gender,
+             st.email,
+             st.mobile FROM students st 
+             INNER JOIN classes cl on st.class_id = cl.id 
+             WHERE is_deleted='N'
+             LIMIT ? OFFSET ? `,
+             [limit,offset]);    
+             
+            const [[count]] = await pool.query("SELECT COUNT(*) AS total FROM students");
+    return {
+        students,
+        total: count.total,
+        page,
+        limit,
+        totalPages: Math.ceil(count.total / limit)
+    };
   } catch (err) {
     throw err;
   }
@@ -42,7 +67,8 @@ exports.addStudent = async (studentData) => {
   }
 };
 exports.deleteByStudent = async (id) => {
-  const sql = `UPDATE students SET is_deleted = 1 WHERE id = ?`;
+  const sql = `UPDATE students SET is_deleted = 'Y'  WHERE id = ?`;
+
    pool.query(sql,[id],(err,result)=>{
     if(err) return;
    });

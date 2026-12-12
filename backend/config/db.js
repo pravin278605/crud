@@ -6,5 +6,6 @@ const pool = mysql.createPool({
   database: 'crud',
   waitForConnections: true,
   connectionLimit: 10,
+  dateStrings: true
 });
 module.exports = pool;
