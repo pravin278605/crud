@@ -107,7 +107,7 @@ const Students = () => {
                 <div className="error">{errors.class_id || "\u00A0"}</div>
               </div>  
             <div className="col-md-4">
-                <label className="form-label" >First Names</label>
+                <label className="form-label" >First Name</label>
                 <input
                   type="text"
                   className={`form-control form-control-sm w-50 ${errors.first_name ? "is-invalid" : ""}`}
