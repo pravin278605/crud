@@ -71,7 +71,6 @@ exports.editstudent = async(req,res) => {
     const { id } = req.params;
     try {
       const getStudentData= await Student.getStudentById(id);
-      console.log(getStudentData);
       res.json(getStudentData);
     } catch(err) {
       res.status(500).json({ error: "Database error", details: err.message });  
