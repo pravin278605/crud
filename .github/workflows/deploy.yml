@@ -1,0 +1,60 @@
+
+name: Deploy School Project to EC2
+
+on:
+  push:
+    branches:
+      - dev
+
+  workflow_dispatch:
+
+concurrency:
+  group: school-project-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy to AWS EC2
+        uses: appleboy/ssh-action@v1.2.2
+
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USERNAME }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          port: 22
+
+          script: |
+            set -e
+
+            echo "Starting deployment..."
+
+            cd /home/ec2-user/crud
+
+            echo "Fetching latest code from GitHub"
+
+            git fetch origin dev
+            git checkout dev
+            git reset --hard origin/dev
+
+            echo "Installing backend dependencies"
+
+            cd backend
+            npm ci
+
+            echo "Restarting Node.js backend"
+
+            pm2 restart school-backend
+
+            echo "Installing frontend dependencies"
+
+            cd ../fronted
+            npm ci
+
+            echo "Building React frontend"
+
+            npm run build
+
+            echo "Deployment completed successfully!"
