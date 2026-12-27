@@ -19,7 +19,6 @@ jobs:
     steps:
       - name: Deploy to AWS EC2
         uses: appleboy/ssh-action@v1.2.2
-
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
@@ -33,28 +32,30 @@ jobs:
 
             cd /home/ec2-user/crud
 
-            echo "Fetching latest code from GitHub"
-
+            echo "Fetching latest dev branch..."
             git fetch origin dev
             git checkout dev
             git reset --hard origin/dev
 
-            echo "Installing backend dependencies"
-
+            echo "Installing backend dependencies..."
             cd backend
             npm ci
 
-            echo "Restarting Node.js backend"
+            echo "Restarting backend with PM2..."
+            if pm2 describe school-backend >/dev/null 2>&1; then
+              pm2 restart school-backend --update-env
+            else
+              pm2 start app.js --name school-backend
+            fi
 
-            pm2 restart school-backend
-
-            echo "Installing frontend dependencies"
-
+            echo "Installing frontend dependencies..."
             cd ../fronted
             npm ci
 
-            echo "Building React frontend"
-
+            echo "Building React frontend..."
             npm run build
+
+            echo "Saving PM2 process list..."
+            pm2 save
 
             echo "Deployment completed successfully!"
