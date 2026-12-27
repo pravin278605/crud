@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: amazon-linux-2023
+    runs-on: ubuntu-latest
 
     steps:
       - name: Deploy to AWS EC2
