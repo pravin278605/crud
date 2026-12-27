@@ -81,7 +81,7 @@ const Students = () => {
         <form onSubmit={handleSubmit}>
           <div className="row mb-3">
               <div className="col-md-4">
-                  <label className="form-label">Student rno.</label>
+                  <label className="form-label">Student Roll no.</label>
                   <input
                   type="text"
                   className={`form-control form-control-sm w-50 ${errors.roll_no ? "is-invalid" : ""}`}
