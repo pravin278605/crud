@@ -39,8 +39,8 @@ jobs:
 
             echo "Installing backend dependencies..."
             cd backend
-            npm ci
 
+            npm ci
             echo "Restarting backend with PM2..."
             if pm2 describe school-backend >/dev/null 2>&1; then
               pm2 restart school-backend --update-env
@@ -53,9 +53,11 @@ jobs:
             npm ci
 
             echo "Building React frontend..."
-            npm run build
+            npm start
 
-            echo "Saving PM2 process list..."
+            echo "Restarting React frontend..."
+            PORT=3001 HOST=0.0.0.0 pm2 restart school-frontend
+
             pm2 save
 
             echo "Deployment completed successfully!"
