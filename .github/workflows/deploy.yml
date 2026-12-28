@@ -10,7 +10,7 @@ on:
 
 concurrency:
   group: school-project-deployment
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   deploy:
