@@ -77,7 +77,7 @@ const Students = () => {
  
   return (
     <div className="container mt-4">
-        <h4 className="text-center mb-4">Add Student</h4>
+        <h4 className="text-center mb-4">Add Students</h4>
         <form onSubmit={handleSubmit}>
           <div className="row mb-3">
               <div className="col-md-4">
